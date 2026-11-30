@@ -22,6 +22,7 @@ struct ClaudeUsageBarApp: App {
     var body: some Scene {
         MenuBarExtra {
             PopoverView(store: store, sessions: sessions)
+                .fitsMenuBarWindow()
         } label: {
             MenuBarLabel(store: store, sessions: sessions)
         }

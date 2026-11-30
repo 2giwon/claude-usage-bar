@@ -526,6 +526,17 @@ check("M3. 깨졌거나 https 가 아니거나 열쇠가 비면 끈다",
       config("{") == nil && config(#"{"url":"http://x.example/board","key":"k"}"#) == nil
           && config(#"{"url":"https://x.example/board","key":""}"#) == nil && config(#"{"key":"k"}"#) == nil)
 
+// W. 펼침 창 높이를 내용에 맞추기(AppKit 좌표라 y 가 아래쪽 끝이고, 메뉴 막대에 붙은 위쪽 끝 maxY 는 그대로 둔다)
+let openFrame = CGRect(x: 100, y: 200, width: 340, height: 817)
+check("W1. 내용이 줄면 위쪽 끝은 두고 아래쪽만 줄인다",
+      fittedWindowFrame(openFrame, contentHeight: 710) == CGRect(x: 100, y: 307, width: 340, height: 710))
+check("W2. 내용이 늘면 위쪽 끝은 두고 아래쪽으로 늘린다",
+      fittedWindowFrame(openFrame, contentHeight: 900) == CGRect(x: 100, y: 117, width: 340, height: 900))
+check("W3. 차이가 1pt 보다 작으면 건드리지 않는다(창이 떨리지 않게)",
+      fittedWindowFrame(openFrame, contentHeight: 817.4) == nil)
+check("W4. 아직 재지 못한 높이(0 이하)면 건드리지 않는다",
+      fittedWindowFrame(openFrame, contentHeight: 0) == nil && fittedWindowFrame(openFrame, contentHeight: -1) == nil)
+
 check("세션 현황판 문구도 모두 번역돼 있다",
       !Strings(.korean).boardAll.isEmpty
           && Strings(.korean).boardAll.count == Strings(.english).boardAll.count
