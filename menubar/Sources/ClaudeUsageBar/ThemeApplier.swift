@@ -106,7 +106,9 @@ final class ThemeApplier {
         switch action {
         case .nothing:
             // 이미 켜져 있다. 결과는 남겨야 웹이 "기다리는 중"에서 벗어난다. 알림은 띄우지 않는다(reason 이 있으면 안 띄움)
-            return result(true, "이미 켜져 있어요")
+            // 다른 테마가 쌓여 있으면 이때도 지운다(한 번 다시 적용하면 정리되게)
+            let left = removeOtherThemes(keep: request.theme, state: state)
+            return result(true, left.isEmpty ? "이미 켜져 있어요" : "이미 켜져 있어요. \(left.joined(separator: ", ")) 테마를 지우지 못했어요")
         case .reject(let reason):
             return fail(reason)
         case .enable(let name, let disable):
@@ -128,7 +130,14 @@ final class ThemeApplier {
             restore(state.enabled)
             return fail("바꾼 뒤 켜진 테마가 요청과 달라서 원래 테마로 되돌렸어요")
         }
-        return result(true, "")
+        // 새 테마가 켜진 것을 확인한 뒤에만 지운다. 실패하면 원래 테마로 되돌려야 해서 그 전에는 지우지 않는다
+        let left = after.map { removeOtherThemes(keep: request.theme, state: $0) } ?? []
+        return result(true, left.isEmpty ? "" : "\(left.joined(separator: ", ")) 테마를 지우지 못했어요")
+    }
+
+    /// 켜 둔 테마 말고 설치된 테마를 지운다(12-09 사용자 요청). 지우지 못한 테마 이름을 돌려준다
+    private func removeOtherThemes(keep: String, state: ThemeState) -> [String] {
+        themesToRemove(state, keep: keep).filter { !plugin(["uninstall", $0]) }
     }
 
     /// zip 지문과 파일 검사를 통과해야 설치한다. 설치된 복사본도 검사한 파일과 같은지 다시 본다. 문제가 있으면 이유를 돌려준다

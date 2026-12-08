@@ -152,6 +152,12 @@ public func decideThemeAction(_ request: ThemeRequest, state: ThemeState, market
     return .install(entry, disable: others)
 }
 
+/// 테마를 바꾼 뒤 지울 테마. 켜 둔 테마 하나만 남긴다(12-09 사용자 요청: 실제 쓰는 테마 말고는 맥에 쌓지 않기).
+/// state.installed 는 테마 마켓플레이스 플러그인만 담고 있어서 다른 플러그인은 들어오지 않는다
+public func themesToRemove(_ state: ThemeState, keep: String) -> [String] {
+    state.installed.filter { $0 != keep }
+}
+
 /// 마지막 결과(성공이든 실패든)가 바로 이 요청의 결과면 이미 처리한 요청이다. 실패한 요청을 매분 다시 시도하지 않는다.
 /// 맥 시계와 폰 시계가 다를 수 있어서 시각의 앞뒤가 아니라 결과에 남긴 요청 시각이 같은지로 본다(리뷰 11-26)
 public func isHandled(_ request: ThemeRequest, last: ThemeResult?) -> Bool {

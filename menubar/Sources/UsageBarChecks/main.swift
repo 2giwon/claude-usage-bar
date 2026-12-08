@@ -179,6 +179,15 @@ if case .reject = decideThemeAction(req("not-in-market"), state: state, market: 
     check("M4. 마켓플레이스에 없는 이름은 거절", false)
 }
 
+// M8. 테마를 바꾼 뒤 켜 둔 테마 말고는 지운다(12-09 사용자 요청: 실제 쓰는 테마만 남기기)
+check("M8. 켜 둔 테마만 빼고 설치된 테마를 모두 지울 목록에 넣는다",
+      themesToRemove(state, keep: "sky-clock") == ["pixel-cafe"])
+check("M8. 켜 둔 테마 하나만 설치돼 있으면 지울 것이 없다",
+      themesToRemove(themeState(decodePluginList(Data(#"[{"id":"pixel-cafe@claudefolio-themes","enabled":true}]"#.utf8)) ?? [],
+                                marketplace: "claudefolio-themes"), keep: "pixel-cafe") == [])
+check("M8. 테마가 아닌 플러그인(claude-hud)은 지울 목록에 넣지 않는다",
+      themesToRemove(state, keep: "pixel-cafe") == ["sky-clock"])
+
 // 이미 처리한 요청인지. 맥 시계와 폰 시계가 달라도 되게, 결과에 남긴 요청 시각과 같은지로 본다(리뷰 11-26)
 let lastDone = ThemeResult(theme: "harvest-home", applied: false, reason: "x",
                            at: date("2026-11-26T09:58:00Z"), requestedAt: date("2026-11-26T10:00:00Z"))
